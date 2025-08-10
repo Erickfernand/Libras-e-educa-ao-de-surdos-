@@ -1,0 +1,133 @@
+import React, { useState } from "react";
+
+const initialData = {
+  boletim: "Aqui está o boletim do aluno...",
+  disciplinas: "Matemática, Português, História...",
+  horario: "Seg 8h-10h, Qua 14h-16h",
+  cargaHoraria: "20h semanais",
+  infoAluno: "Nome: João Silva\nMatrícula: 123456\nCurso: Administração",
+  materiaisAtividades: "Lista de materiais e atividades:\n- Apostila 1\n- Exercícios semana 1\n- Projeto final"
+};
+
+function EditableSection({ title, content, canEdit, onSave }) {
+  const [editMode, setEditMode] = useState(false);
+  const [text, setText] = useState(content);
+
+  function handleSave() {
+    onSave(text);
+    setEditMode(false);
+  }
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h2>{title}</h2>
+      {editMode ? (
+        <>
+          <textarea
+            rows={8}
+            cols={60}
+            value={text}
+            onChange={e => setText(e.target.value)}
+          />
+          <br />
+          <button onClick={handleSave}>Salvar</button>{" "}
+          <button onClick={() => setEditMode(false)}>Cancelar</button>
+        </>
+      ) : (
+        <>
+          <pre style={{ whiteSpace: "pre-wrap", backgroundColor: "#eee", padding: 10 }}>{content}</pre>
+          {canEdit && <button onClick={() => setEditMode(true)}>Editar</button>}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  // Troque "admin" para "aluno" para testar permissões
+  const [userType] = useState("admin");
+
+  const [data, setData] = useState(initialData);
+  const [page, setPage] = useState("boletim");
+
+  function renderContent() {
+    switch (page) {
+      case "boletim":
+        return (
+          <EditableSection
+            title="Boletim"
+            content={data.boletim}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, boletim: txt })}
+          />
+        );
+      case "disciplinas":
+        return (
+          <EditableSection
+            title="Disciplinas do Curso"
+            content={data.disciplinas}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, disciplinas: txt })}
+          />
+        );
+      case "horario":
+        return (
+          <EditableSection
+            title="Horário"
+            content={data.horario}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, horario: txt })}
+          />
+        );
+      case "cargaHoraria":
+        return (
+          <EditableSection
+            title="Carga Horária"
+            content={data.cargaHoraria}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, cargaHoraria: txt })}
+          />
+        );
+      case "infoAluno":
+        return (
+          <EditableSection
+            title="Informações do Aluno"
+            content={data.infoAluno}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, infoAluno: txt })}
+          />
+        );
+      case "materiaisAtividades":
+        return (
+          <EditableSection
+            title="Materiais e Atividades"
+            content={data.materiaisAtividades}
+            canEdit={userType === "admin"}
+            onSave={(txt) => setData({ ...data, materiaisAtividades: txt })}
+          />
+        );
+      default:
+        return <p>Selecione uma opção do menu</p>;
+    }
+  }
+
+  return (
+    <div style={{ fontFamily: "Arial, sans-serif", maxWidth: 900, margin: "auto" }}>
+      <h1>Plataforma do Aluno</h1>
+      <nav style={{ marginBottom: 20 }}>
+        <button onClick={() => setPage("boletim")}>Boletim</button>{" "}
+        <button onClick={() => setPage("disciplinas")}>Disciplinas</button>{" "}
+        <button onClick={() => setPage("horario")}>Horário</button>{" "}
+        <button onClick={() => setPage("cargaHoraria")}>Carga Horária</button>{" "}
+        <button onClick={() => setPage("infoAluno")}>Informações do Aluno</button>{" "}
+        <button onClick={() => setPage("materiaisAtividades")}>Materiais e Atividades</button>
+      </nav>
+      {renderContent()}
+      <footer style={{ marginTop: 40, fontSize: 12, color: "#666" }}>
+        Você está logado como: <strong>{userType}</strong><br />
+        {userType === "aluno" && "Você pode visualizar as informações, mas não editar."}
+        {userType === "admin" && "Você pode editar as informações."}
+      </footer>
+    </div>
+  );
+}
